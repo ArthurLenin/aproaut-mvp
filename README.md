@@ -95,6 +95,8 @@ As telas foram construídas com foco em acessibilidade para uma equipe com letra
 
 ---
 
+<!-- Revisão técnica -->
+
 ## ▶️ Como executar localmente
 
 ### Opção 1 — XAMPP
