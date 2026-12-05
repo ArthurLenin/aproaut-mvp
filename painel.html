@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APROAUT — Painel da Fila</title>
+<style>
+  :root{
+    --azul:#0B5FA5;
+    --azul-escuro:#084A82;
+    --cinza-texto:#1F2933;
+    --cinza-borda:#B8C4D0;
+    --fundo:#F4F7FA;
+    --erro:#B00020;
+    --sucesso:#1B6E3C;
+    --aviso:#8A5A00;
+    --branco:#FFFFFF;
+    --cinza-claro:#E6EFF7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--fundo);
+    color:var(--cinza-texto);
+    min-height:100vh;
+  }
+  header{
+    background:var(--azul);
+    color:var(--branco);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .marca{display:flex;align-items:center;gap:12px;}
+  .logo{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--branco);color:var(--azul);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:18px;
+  }
+  header h1{font-size:17px;margin:0;font-weight:600;}
+  header p{margin:0;font-size:12px;opacity:.9;}
+  .usuario{
+    font-size:13px;
+    background:rgba(255,255,255,.15);
+    padding:8px 12px;
+    border-radius:8px;
+  }
+  nav{
+    background:var(--azul-escuro);
+    padding:0 24px;
+    display:flex;
+    gap:4px;
+    flex-wrap:wrap;
+  }
+  nav a{
+    color:#D6E4F0;
+    text-decoration:none;
+    padding:12px 14px;
+    font-size:14px;
+    font-weight:600;
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    border-bottom:3px solid transparent;
+  }
+  nav a.ativo{
+    color:var(--branco);
+    border-bottom-color:#FFB000;
+  }
+  nav a:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:-3px;
+  }
+  main{
+    padding:24px;
+    max-width:1200px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:380px 1fr;
+    gap:24px;
+  }
+  @media (max-width:900px){
+    main{grid-template-columns:1fr;}
+  }
+  .card{
+    background:var(--branco);
+    border:1px solid #E2E8F0;
+    border-radius:12px;
+    padding:22px;
+    box-shadow:0 4px 14px rgba(11,95,165,.08);
+  }
+  .card h2{
+    margin:0 0 4px;
+    font-size:18px;
+    color:var(--azul-escuro);
+  }
+  .card .subtitulo{
+    margin:0 0 18px;
+    font-size:13px;
+    color:#52606D;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .campo{margin-bottom:14px;}
+  input, select{
+    width:100%;
+    min-height:44px;
+    padding:10px 12px;
+    font-size:15px;
+    border:1.5px solid var(--cinza-borda);
+    border-radius:8px;
+    background:var(--branco);
+    color:var(--cinza-texto);
+    font-family:inherit;
+  }
+  input:focus-visible, select:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+    border-color:var(--azul);
+  }
+  .linha-dupla{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .btn-salvar{
+    width:100%;
+    min-height:48px;
+    background:var(--azul);
+    color:var(--branco);
+    border:none;
+    border-radius:8px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:8px;
+  }
+  .btn-salvar:hover{background:var(--azul-escuro);}
+  .btn-salvar:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+  }
+  .mensagem{
+    display:none;
+    margin-top:14px;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    border-left:5px solid;
+  }
+  .mensagem.erro{display:block;background:#FDECEC;color:var(--erro);border-color:var(--erro);}
+  .mensagem.sucesso{display:block;background:#E8F5EC;color:var(--sucesso);border-color:var(--sucesso);}
+  .filtros{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:end;
+    margin-bottom:16px;
+  }
+  .filtros .campo{margin:0;flex:1;min-width:180px;}
+  .tabela-wrap{overflow-x:auto;border-radius:8px;border:1px solid #E2E8F0;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  thead th{
+    background:var(--cinza-claro);
+    color:var(--azul-escuro);
+    text-align:left;
+    padding:12px;
+    font-size:13px;
+    border-bottom:2px solid #C9D6E3;
+  }
+  tbody td{
+    padding:12px;
+    border-bottom:1px solid #EDF1F5;
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:#F8FBFE;}
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .badge.aguardando{background:#E6EFF7;color:#0B5FA5;}
+  .badge.chamado{background:#FFF4D6;color:#8A5A00;}
+  .badge.atendido{background:#E8F5EC;color:#1B6E3C;}
+  .badge.cancelado{background:#F1F1F1;color:#52606D;}
+  .posicao{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:30px;height:30px;border-radius:50%;
+    background:var(--azul);color:var(--branco);
+    font-weight:700;font-size:13px;
+  }
+  .paginacao{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:14px;
+    font-size:13px;
+    color:#52606D;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .paginacao .botoes{display:flex;gap:8px;}
+  .pagina-btn{
+    min-width:44px;min-height:44px;
+    border:1.5px solid var(--cinza-borda);
+    background:var(--branco);
+    color:var(--azul-escuro);
+    border-radius:8px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .pagina-btn:focus-visible{outline:3px solid #FFB000;outline-offset:2px;}
+  .pagina-btn[aria-current="true"]{background:var(--azul);color:var(--branco);border-color:var(--azul);}
+  .dica{
+    margin-top:14px;
+    font-size:12px;
+    color:#52606D;
+    background:#F4F7FA;
+    padding:10px;
+    border-radius:6px;
+    border:1px dashed #B8C4D0;
+  }
+  footer{
+    text-align:center;
+    padding:16px;
+    font-size:12px;
+    color:#52606D;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <div class="logo" aria-hidden="true">A</div>
+    <div>
+      <h1>APROAUT — Gestão da fila de espera</h1>
+      <p>Painel da fila e cadastro de famílias</p>
+    </div>
+  </div>
+  <div class="usuario">Assistente Social · <strong>Maria Andrade</strong></div>
+</header>
+
+<nav aria-label="Menu principal">
+  <a href="#" class="ativo" aria-current="page">Painel da fila</a>
+  <a href="#">Notificações</a>
+  <a href="#">Famílias</a>
+  <a href="#">Sair</a>
+</nav>
+
+<main>
+  <!-- CADASTRO -->
+  <section class="card" aria-labelledby="titulo-cadastro">
+    <h2 id="titulo-cadastro">Cadastrar família e pessoa com TEA</h2>
+    <p class="subtitulo">Os dados alimentam o motor de triagem (idade + gravidade + tempo de espera).</p>
+
+    <form id="form-cadastro" novalidate>
+      <div class="campo">
+        <label for="responsavel">Nome do responsável familiar</label>
+        <input type="text" id="responsavel" name="responsavel" required aria-required="true">
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="cpf">CPF</label>
+          <input type="text" id="cpf" name="cpf" required aria-required="true" placeholder="000.000.000-00">
+        </div>
+        <div class="campo">
+          <label for="telefone">Telefone</label>
+          <input type="text" id="telefone" name="telefone" required aria-required="true" placeholder="(42) 99999-0000">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="pessoa">Nome da pessoa com TEA</label>
+        <input type="text" id="pessoa" name="pessoa" required aria-required="true">
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="nascimento">Data de nascimento</label>
+          <input type="date" id="nascimento" name="nascimento" required aria-required="true">
+        </div>
+        <div class="campo">
+          <label for="suporte">Nível de suporte</label>
+          <select id="suporte" name="suporte" required aria-required="true">
+            <option value="">Selecione…</option>
+            <option value="1">1 — Leve</option>
+            <option value="2">2 — Moderado</option>
+            <option value="3">3 — Grave</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="gravidade">Gravidade</label>
+          <select id="gravidade" name="gravidade" required aria-required="true">
+            <option value="">Selecione…</option>
+            <option value="leve">Leve</option>
+            <option value="moderada">Moderada</option>
+            <option value="grave">Grave</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="especialidade">Especialidade</label>
+          <select id="especialidade" name="especialidade" required aria-required="true">
+            <option value="">Selecione…</option>
+            <option value="psiquiatria">Psiquiatria</option>
+            <option value="psicologia">Psicologia</option>
+            <option value="escola">Escola especial</option>
+            <option value="centro-dia">Centro dia</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-salvar">Salvar cadastro e entrar na fila</button>
+
+      <div id="msg-cadastro" class="mensagem" role="alert" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- PAINEL DA FILA -->
+  <section class="card" aria-labelledby="titulo-fila">
+    <h2 id="titulo-fila">Fila da especialidade</h2>
+    <p class="subtitulo">Ordenada automaticamente por pontuação de prioridade.</p>
+
+    <div class="filtros">
+      <div class="campo">
+        <label for="filtro-especialidade">Especialidade</label>
+        <select id="filtro-especialidade">
+          <option value="psiquiatria" selected>Psiquiatria</option>
+          <option value="psicologia">Psicologia</option>
+          <option value="escola">Escola especial</option>
+          <option value="centro-dia">Centro dia</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="filtro-status">Status</label>
+        <select id="filtro-status">
+          <option value="">Todos</option>
+          <option value="aguardando">Aguardando</option>
+          <option value="chamado">Chamado</option>
+          <option value="atendido">Atendido</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tabela-wrap">
+      <table aria-describedby="legenda-fila">
+        <caption id="legenda-fila" style="text-align:left;font-size:12px;color:#52606D;padding:8px 12px;">
+          Fila de <strong>Psiquiatria</strong> — 5 registros fictícios
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Posição</th>
+            <th scope="col">Pessoa</th>
+            <th scope="col">Idade</th>
+            <th scope="col">Gravidade</th>
+            <th scope="col">Tempo de espera</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-fila">
+          <tr>
+            <td><span class="posicao">1</span></td>
+            <td><strong>João Souza</strong></td>
+            <td>9 anos</td>
+            <td>Grave</td>
+            <td>8 meses</td>
+            <td><span class="badge chamado">✔ Chamado</span></td>
+          </tr>
+          <tr>
+            <td><span class="posicao">2</span></td>
+            <td><strong>Ana Clara Lima</strong></td>
+            <td>6 anos</td>
+            <td>Grave</td>
+            <td>5 meses</td>
+            <td><span class="badge aguardando">⏳ Aguardando</span></td>
+          </tr>
+          <tr>
+            <td><span class="posicao">3</span></td>
+            <td><strong>Pedro Henrique Alves</strong></td>
+            <td>12 anos</td>
+            <td>Moderada</td>
+            <td>10 meses</td>
+            <td><span class="badge aguardando">⏳ Aguardando</span></td>
+          </tr>
+          <tr>
+            <td><span class="posicao">4</span></td>
+            <td><strong>Maria Eduarda Rocha</strong></td>
+            <td>4 anos</td>
+            <td>Moderada</td>
+            <td>3 meses</td>
+            <td><span class="badge aguardando">⏳ Aguardando</span></td>
+          </tr>
+          <tr>
+            <td><span class="posicao">5</span></td>
+            <td><strong>Lucas Ferreira</strong></td>
+            <td>15 anos</td>
+            <td>Leve</td>
+            <td>12 meses</td>
+            <td><span class="badge atendido">✔ Atendido</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacao">
+      <span>Mostrando 1–5 de 5 · 50 por página</span>
+      <div class="botoes">
+        <button class="pagina-btn" aria-current="true" aria-label="Página 1">1</button>
+      </div>
+    </div>
+
+    <div class="dica">
+      <strong>Dica de demonstração:</strong> o cadastro acima usa dados fictícios. Ao salvar, a pessoa entraria na fila da especialidade escolhida com a pontuação calculada.
+    </div>
+  </section>
+</main>
+
+<footer>
+  APROAUT — MVP v0.1 · Tela 2: execução da funcionalidade central
+</footer>
+
+<script>
+  const form = document.getElementById('form-cadastro');
+  const msg = document.getElementById('msg-cadastro');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    msg.className = 'mensagem';
+    msg.textContent = '';
+
+    const obrigatorios = ['responsavel','cpf','telefone','pessoa','nascimento','suporte','gravidade','especialidade'];
+    let faltando = [];
+    obrigatorios.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) faltando.push(el);
+    });
+
+    if (faltando.length) {
+      msg.className = 'mensagem erro';
+      msg.innerHTML = '<span aria-hidden="true">⚠</span> Preencha todos os campos obrigatórios antes de salvar.';
+      faltando[0].focus();
+      return;
+    }
+
+    msg.className = 'mensagem sucesso';
+    msg.innerHTML = '<span aria-hidden="true">✔</span> Cadastro salvo. A pessoa entrou na fila da especialidade escolhida.';
+    form.reset();
+  });
+</script>
+</body>
+</html>

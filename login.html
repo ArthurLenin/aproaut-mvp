@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APROAUT — Acesso ao Sistema</title>
+<style>
+  :root{
+    --azul:#0B5FA5;
+    --azul-escuro:#084A82;
+    --cinza-texto:#1F2933;
+    --cinza-borda:#B8C4D0;
+    --fundo:#F4F7FA;
+    --erro:#B00020;
+    --sucesso:#1B6E3C;
+    --branco:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--fundo);
+    color:var(--cinza-texto);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  header{
+    background:var(--azul);
+    color:var(--branco);
+    padding:16px 24px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--branco);
+    color:var(--azul);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:18px;
+  }
+  header h1{font-size:18px;margin:0;font-weight:600;}
+  header p{margin:0;font-size:13px;opacity:.9;}
+  main{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .card{
+    background:var(--branco);
+    width:100%;
+    max-width:420px;
+    padding:32px;
+    border-radius:12px;
+    box-shadow:0 8px 24px rgba(11,95,165,.12);
+    border:1px solid #E2E8F0;
+  }
+  .card h2{
+    margin:0 0 4px;
+    font-size:22px;
+    color:var(--azul-escuro);
+  }
+  .card .subtitulo{
+    margin:0 0 24px;
+    font-size:14px;
+    color:#52606D;
+  }
+  label{
+    display:block;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .campo{margin-bottom:18px;}
+  input[type="email"],
+  input[type="password"],
+  input[type="text"]{
+    width:100%;
+    min-height:44px;
+    padding:10px 12px;
+    font-size:15px;
+    border:1.5px solid var(--cinza-borda);
+    border-radius:8px;
+    background:var(--branco);
+    color:var(--cinza-texto);
+  }
+  input:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+    border-color:var(--azul);
+  }
+  .linha-senha{
+    position:relative;
+  }
+  .linha-senha input{padding-right:96px;}
+  .btn-mostrar{
+    position:absolute;
+    right:6px;top:50%;
+    transform:translateY(-50%);
+    min-height:36px;
+    min-width:80px;
+    border:none;
+    background:#E6EFF7;
+    color:var(--azul-escuro);
+    font-weight:600;
+    font-size:13px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .btn-mostrar:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+  }
+  .btn-entrar{
+    width:100%;
+    min-height:48px;
+    background:var(--azul);
+    color:var(--branco);
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:8px;
+  }
+  .btn-entrar:hover{background:var(--azul-escuro);}
+  .btn-entrar:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+  }
+  .mensagem{
+    display:none;
+    margin-top:16px;
+    padding:12px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    border-left:5px solid;
+  }
+  .mensagem.erro{
+    display:block;
+    background:#FDECEC;
+    color:var(--erro);
+    border-color:var(--erro);
+  }
+  .mensagem.sucesso{
+    display:block;
+    background:#E8F5EC;
+    color:var(--sucesso);
+    border-color:var(--sucesso);
+  }
+  .mensagem .icone{margin-right:6px;}
+  .link-secundario{
+    display:inline-block;
+    margin-top:18px;
+    font-size:14px;
+    color:var(--azul);
+    text-decoration:underline;
+  }
+  .link-secundario:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+  }
+  footer{
+    text-align:center;
+    padding:16px;
+    font-size:12px;
+    color:#52606D;
+  }
+  .dica{
+    margin-top:20px;
+    font-size:12px;
+    color:#52606D;
+    background:#F4F7FA;
+    padding:10px;
+    border-radius:6px;
+    border:1px dashed #B8C4D0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">A</div>
+  <div>
+    <h1>APROAUT</h1>
+    <p>Gestão da fila de espera — acesso restrito</p>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="titulo-login">
+    <h2 id="titulo-login">Entrar no sistema</h2>
+    <p class="subtitulo">Use as credenciais fornecidas pela coordenação.</p>
+
+    <form id="form-login" novalidate>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="username"
+          required
+          aria-required="true"
+          placeholder="seu.nome@aproaut.org">
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <div class="linha-senha">
+          <input
+            type="password"
+            id="senha"
+            name="senha"
+            autocomplete="current-password"
+            required
+            aria-required="true">
+          <button
+            type="button"
+            class="btn-mostrar"
+            id="btn-mostrar"
+            aria-pressed="false"
+            aria-controls="senha">Mostrar</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-entrar">Entrar</button>
+
+      <div id="mensagem" class="mensagem" role="alert" aria-live="polite"></div>
+
+      <a href="#" class="link-secundario">Esqueci minha senha</a>
+
+      <div class="dica">
+        <strong>Demonstração:</strong> e-mail <em>assistente@aproaut.org</em> e senha <em>Teste@123</em>.
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  APROAUT — Associação de Proteção aos Autistas de Ponta Grossa · v0.1 (MVP)
+</footer>
+
+<script>
+  const form = document.getElementById('form-login');
+  const msg = document.getElementById('mensagem');
+  const campoSenha = document.getElementById('senha');
+  const btnMostrar = document.getElementById('btn-mostrar');
+
+  btnMostrar.addEventListener('click', () => {
+    const visivel = campoSenha.type === 'text';
+    campoSenha.type = visivel ? 'password' : 'text';
+    btnMostrar.textContent = visivel ? 'Mostrar' : 'Ocultar';
+    btnMostrar.setAttribute('aria-pressed', String(!visivel));
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    msg.className = 'mensagem';
+    msg.textContent = '';
+
+    const email = document.getElementById('email').value.trim();
+    const senha = campoSenha.value;
+
+    if (!email || !senha) {
+      msg.className = 'mensagem erro';
+      msg.innerHTML = '<span class="icone">⚠</span> Preencha e-mail e senha para continuar.';
+      return;
+    }
+
+    if (email === 'assistente@aproaut.org' && senha === 'Teste@123') {
+      msg.className = 'mensagem sucesso';
+      msg.innerHTML = '<span class="icone">✔</span> Acesso autorizado. Redirecionando para o painel da fila…';
+      setTimeout(() => {
+        msg.innerHTML = '<span class="icone">✔</span> Acesso autorizado. (No MVP, aqui abriria o Painel da fila.)';
+      }, 1500);
+    } else {
+      msg.className = 'mensagem erro';
+      msg.innerHTML = '<span class="icone">⚠</span> Credenciais inválidas. Verifique e tente novamente.';
+    }
+  });
+</script>
+</body>
+</html>

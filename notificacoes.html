@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APROAUT — Notificações</title>
+<style>
+  :root{
+    --azul:#0B5FA5;
+    --azul-escuro:#084A82;
+    --cinza-texto:#1F2933;
+    --cinza-borda:#B8C4D0;
+    --fundo:#F4F7FA;
+    --erro:#B00020;
+    --sucesso:#1B6E3C;
+    --aviso:#8A5A00;
+    --branco:#FFFFFF;
+    --cinza-claro:#E6EFF7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--fundo);
+    color:var(--cinza-texto);
+    min-height:100vh;
+  }
+  header{
+    background:var(--azul);
+    color:var(--branco);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .marca{display:flex;align-items:center;gap:12px;}
+  .logo{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--branco);color:var(--azul);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:18px;
+  }
+  header h1{font-size:17px;margin:0;font-weight:600;}
+  header p{margin:0;font-size:12px;opacity:.9;}
+  .usuario{
+    font-size:13px;
+    background:rgba(255,255,255,.15);
+    padding:8px 12px;
+    border-radius:8px;
+  }
+  nav{
+    background:var(--azul-escuro);
+    padding:0 24px;
+    display:flex;
+    gap:4px;
+    flex-wrap:wrap;
+  }
+  nav a{
+    color:#D6E4F0;
+    text-decoration:none;
+    padding:12px 14px;
+    font-size:14px;
+    font-weight:600;
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    border-bottom:3px solid transparent;
+  }
+  nav a.ativo{
+    color:var(--branco);
+    border-bottom-color:#FFB000;
+  }
+  nav a:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:-3px;
+  }
+  main{
+    padding:24px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  .card{
+    background:var(--branco);
+    border:1px solid #E2E8F0;
+    border-radius:12px;
+    padding:22px;
+    box-shadow:0 4px 14px rgba(11,95,165,.08);
+  }
+  .card h2{
+    margin:0 0 4px;
+    font-size:18px;
+    color:var(--azul-escuro);
+  }
+  .card .subtitulo{
+    margin:0 0 18px;
+    font-size:13px;
+    color:#52606D;
+  }
+  .filtros{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:end;
+    margin-bottom:16px;
+  }
+  .campo{margin:0;flex:1;min-width:180px;}
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  select, input{
+    width:100%;
+    min-height:44px;
+    padding:10px 12px;
+    font-size:15px;
+    border:1.5px solid var(--cinza-borda);
+    border-radius:8px;
+    background:var(--branco);
+    color:var(--cinza-texto);
+    font-family:inherit;
+  }
+  select:focus-visible, input:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+    border-color:var(--azul);
+  }
+  .tabela-wrap{overflow-x:auto;border-radius:8px;border:1px solid #E2E8F0;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  thead th{
+    background:var(--cinza-claro);
+    color:var(--azul-escuro);
+    text-align:left;
+    padding:12px;
+    font-size:13px;
+    border-bottom:2px solid #C9D6E3;
+  }
+  tbody td{
+    padding:12px;
+    border-bottom:1px solid #EDF1F5;
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:#F8FBFE;}
+  .canal{
+    display:inline-flex;align-items:center;gap:6px;
+    font-weight:600;font-size:13px;
+  }
+  .canal .bolinha{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--azul);display:inline-block;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .badge.pendente{background:#FFF4D6;color:#8A5A00;}
+  .badge.enviada{background:#E8F5EC;color:#1B6E3C;}
+  .badge.erro{background:#FDECEC;color:#B00020;}
+  .btn-reenviar{
+    min-height:44px;
+    min-width:100px;
+    padding:0 14px;
+    background:var(--azul);
+    color:var(--branco);
+    border:none;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn-reenviar:hover{background:var(--azul-escuro);}
+  .btn-reenviar:focus-visible{
+    outline:3px solid #FFB000;
+    outline-offset:2px;
+  }
+  .btn-reenviar:disabled{
+    background:#C9D6E3;
+    color:#52606D;
+    cursor:not-allowed;
+  }
+  .alerta{
+    display:none;
+    margin-bottom:16px;
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    border-left:5px solid;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .alerta.visivel{display:flex;}
+  .alerta.erro{background:#FDECEC;color:var(--erro);border-color:var(--erro);}
+  .alerta.sucesso{background:#E8F5EC;color:var(--sucesso);border-color:var(--sucesso);}
+  .alerta.aviso{background:#FFF4D6;color:var(--aviso);border-color:var(--aviso);}
+  .alerta .icone{
+    font-size:18px;
+    line-height:1;
+    flex-shrink:0;
+  }
+  .legenda{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-top:14px;
+    font-size:12px;
+    color:#52606D;
+  }
+  .legenda span{
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .legenda .ponto{
+    width:12px;height:12px;border-radius:50%;display:inline-block;
+  }
+  .legenda .ponto.pendente{background:#FFB000;}
+  .legenda .ponto.enviada{background:#1B6E3C;}
+  .legenda .ponto.erro{background:#B00020;}
+  .dica{
+    margin-top:16px;
+    font-size:12px;
+    color:#52606D;
+    background:#F4F7FA;
+    padding:10px;
+    border-radius:6px;
+    border:1px dashed #B8C4D0;
+  }
+  footer{
+    text-align:center;
+    padding:16px;
+    font-size:12px;
+    color:#52606D;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <div class="logo" aria-hidden="true">A</div>
+    <div>
+      <h1>APROAUT — Gestão da fila de espera</h1>
+      <p>Notificações às famílias</p>
+    </div>
+  </div>
+  <div class="usuario">Assistente Social · <strong>Maria Andrade</strong></div>
+</header>
+
+<nav aria-label="Menu principal">
+  <a href="painel.html">Painel da fila</a>
+  <a href="#" class="ativo" aria-current="page">Notificações</a>
+  <a href="#">Famílias</a>
+  <a href="#">Sair</a>
+</nav>
+
+<main>
+  <section class="card" aria-labelledby="titulo-notificacoes">
+    <h2 id="titulo-notificacoes">Alertas e notificações</h2>
+    <p class="subtitulo">Acompanhe o envio de avisos sobre mudança de status das inscrições.</p>
+
+    <!-- Área de alerta: mostrada após ação -->
+    <div id="alerta" class="alerta" role="status" aria-live="polite"></div>
+
+    <div class="filtros">
+      <div class="campo">
+        <label for="filtro-status">Filtrar por status</label>
+        <select id="filtro-status">
+          <option value="">Todos</option>
+          <option value="pendente">Pendente</option>
+          <option value="enviada">Enviada</option>
+          <option value="erro">Erro</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="filtro-canal">Filtrar por canal</label>
+        <select id="filtro-canal">
+          <option value="">Todos</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="email">E-mail</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tabela-wrap">
+      <table aria-describedby="legenda-notificacoes">
+        <caption id="legenda-notificacoes" style="text-align:left;font-size:12px;color:#52606D;padding:8px 12px;">
+          Notificações recentes — 4 registros fictícios
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Inscrição</th>
+            <th scope="col">Canal</th>
+            <th scope="col">Mensagem</th>
+            <th scope="col">Status</th>
+            <th scope="col">Tentativas</th>
+            <th scope="col">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-notificacoes">
+          <tr data-status="erro" data-canal="whatsapp">
+            <td><strong>João Souza</strong><br><small>Psiquiatria</small></td>
+            <td><span class="canal"><span class="bolinha" aria-hidden="true"></span> WhatsApp</span></td>
+            <td>Sua posição na fila foi atualizada.</td>
+            <td><span class="badge erro">✖ Erro</span></td>
+            <td>2</td>
+            <td><button class="btn-reenviar" data-id="1">Reenviar</button></td>
+          </tr>
+          <tr data-status="pendente" data-canal="email">
+            <td><strong>Ana Clara Lima</strong><br><small>Psiquiatria</small></td>
+            <td><span class="canal"><span class="bolinha" aria-hidden="true" style="background:#8A5A00"></span> E-mail</span></td>
+            <td>Uma vaga foi liberada para sua especialidade.</td>
+            <td><span class="badge pendente">⏳ Pendente</span></td>
+            <td>0</td>
+            <td><button class="btn-reenviar" data-id="2">Enviar</button></td>
+          </tr>
+          <tr data-status="enviada" data-canal="whatsapp">
+            <td><strong>Pedro Henrique Alves</strong><br><small>Psiquiatria</small></td>
+            <td><span class="canal"><span class="bolinha" aria-hidden="true"></span> WhatsApp</span></td>
+            <td>Seu atendimento foi confirmado.</td>
+            <td><span class="badge enviada">✔ Enviada</span></td>
+            <td>1</td>
+            <td><button class="btn-reenviar" data-id="3" disabled>Enviada</button></td>
+          </tr>
+          <tr data-status="erro" data-canal="email">
+            <td><strong>Maria Eduarda Rocha</strong><br><small>Psicologia</small></td>
+            <td><span class="canal"><span class="bolinha" aria-hidden="true" style="background:#8A5A00"></span> E-mail</span></td>
+            <td>Lembrete de atualização cadastral.</td>
+            <td><span class="badge erro">✖ Erro</span></td>
+            <td>1</td>
+            <td><button class="btn-reenviar" data-id="4">Reenviar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legenda" aria-hidden="true">
+      <span><span class="ponto pendente"></span> Pendente</span>
+      <span><span class="ponto enviada"></span> Enviada</span>
+      <span><span class="ponto erro"></span> Erro</span>
+    </div>
+
+    <div class="dica">
+      <strong>Dica de demonstração:</strong> use o filtro de status e clique em <em>Reenviar</em> para simular o resultado. Dados fictícios.
+    </div>
+  </section>
+</main>
+
+<footer>
+  APROAUT — MVP v0.1 · Tela 3: alertas, listagem e resultados
+</footer>
+
+<script>
+  const alerta = document.getElementById('alerta');
+  const filtroStatus = document.getElementById('filtro-status');
+  const filtroCanal = document.getElementById('filtro-canal');
+  const linhas = Array.from(document.querySelectorAll('#corpo-notificacoes tr'));
+
+  function mostrarAlerta(tipo, icone, texto) {
+    alerta.className = 'alerta visivel ' + tipo;
+    alerta.innerHTML = '<span class="icone" aria-hidden="true">' + icone + '</span><span>' + texto + '</span>';
+  }
+
+  function aplicarFiltros() {
+    const s = filtroStatus.value;
+    const c = filtroCanal.value;
+    let visiveis = 0;
+    linhas.forEach(tr => {
+      const okS = !s || tr.dataset.status === s;
+      const okC = !c || tr.dataset.canal === c;
+      const mostrar = okS && okC;
+      tr.style.display = mostrar ? '' : 'none';
+      if (mostrar) visiveis++;
+    });
+    if (visiveis === 0) {
+      mostrarAlerta('aviso', 'ℹ', 'Nenhuma notificação encontrada com os filtros atuais.');
+    } else {
+      alerta.className = 'alerta';
+      alerta.textContent = '';
+    }
+  }
+
+  filtroStatus.addEventListener('change', aplicarFiltros);
+  filtroCanal.addEventListener('change', aplicarFiltros);
+
+  document.querySelectorAll('.btn-reenviar').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tr = btn.closest('tr');
+      const badge = tr.querySelector('.badge');
+      const tentativasCell = tr.querySelector('td:nth-child(5)');
+
+      // Simula: 2ª tentativa falha, senão sucesso
+      let tentativas = parseInt(tentativasCell.textContent, 10) || 0;
+      tentativas++;
+      tentativasCell.textContent = tentativas;
+
+      if (tentativas < 2) {
+        badge.className = 'badge enviada';
+        badge.textContent = '✔ Enviada';
+        tr.dataset.status = 'enviada';
+        btn.disabled = true;
+        btn.textContent = 'Enviada';
+        mostrarAlerta('sucesso', '✔', 'Notificação enviada com sucesso. A família será avisada.');
+      } else {
+        badge.className = 'badge erro';
+        badge.textContent = '✖ Erro';
+        tr.dataset.status = 'erro';
+        mostrarAlerta('erro', '⚠', 'Falha no envio após 2 tentativas. Verifique o contato da família e tente novamente mais tarde.');
+      }
+    });
+  });
+</script>
+</body>
+</html>
